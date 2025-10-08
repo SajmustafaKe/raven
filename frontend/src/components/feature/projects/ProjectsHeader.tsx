@@ -7,6 +7,7 @@ interface ProjectsHeaderProps {
   stats: {
     totalProjects: number
     activeProjects: number
+    frozenProjects: number
     completedProjects: number
     overdueProjects: number
     outstandingProjects: number
@@ -58,6 +59,14 @@ export const ProjectsHeader = ({ stats, onRefresh }: ProjectsHeaderProps) => {
               <Text size="3" weight="bold" color="green">Active</Text>
             </Flex>
             <Text size="5" weight="bold">{stats.activeProjects}</Text>
+          </Box>
+
+          <Box className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 min-w-[120px]">
+            <Flex align="center" gap="2" mb="1">
+              <BiLock size={20} className="text-yellow-600" />
+              <Text size="3" weight="bold" color="yellow">Frozen</Text>
+            </Flex>
+            <Text size="5" weight="bold">{stats.frozenProjects}</Text>
           </Box>
 
           <Box className="bg-purple-50 border border-purple-200 rounded-lg p-4 min-w-[120px]">

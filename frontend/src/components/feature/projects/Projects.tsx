@@ -32,6 +32,7 @@ const Projects = () => {
   const stats = {
     totalProjects: total_projects,
     activeProjects: projects.filter((p: any) => p.status === 'In Progress').length,
+    frozenProjects: projects.filter((p: any) => p.status === 'On Hold').length,
     completedProjects: projects.filter((p: any) => p.status === 'Completed').length,
     overdueProjects: overdue_count,
     outstandingProjects: outstanding_projects_count

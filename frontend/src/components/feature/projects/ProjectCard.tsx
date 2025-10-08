@@ -28,6 +28,7 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
   const [showMessages, setShowMessages] = useState(false)
   const [showCreateTask, setShowCreateTask] = useState(false)
   const [showUpdateTask, setShowUpdateTask] = useState(false)
+  const [showUpdateProject, setShowUpdateProject] = useState(false)
   const [selectedTask, setSelectedTask] = useState<any>(null)
   const [taskForm, setTaskForm] = useState({
     title: '',
@@ -40,6 +41,9 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
     status: 'Open',
     comment: '',
     attachments: [] as File[]
+  })
+  const [projectUpdateForm, setProjectUpdateForm] = useState({
+    status: project.status || 'Planning'
   })
 
   const { data: channelMembers, isLoading: membersLoading } = useFrappeGetCall<{
@@ -58,6 +62,8 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
   const { createDoc: createTaskDoc, loading: taskCreating } = useFrappeCreateDoc()
 
   const { call: updateTaskCall, loading: taskUpdating } = useFrappePostCall('raven.api.raven_task.update_task_with_comment')
+
+  const { call: updateProjectCall, loading: projectUpdating } = useFrappePostCall('raven.api.raven_project.update_project_status')
 
   const { data: tasks, isLoading: tasksLoading } = useFrappeGetCall<{
     message: Array<{
@@ -192,6 +198,27 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
     }
   }
 
+  const handleUpdateProject = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    try {
+      await updateProjectCall({
+        project_name: project.name,
+        status: projectUpdateForm.status
+      })
+
+      toast.success('Project status updated successfully!')
+      setShowUpdateProject(false)
+
+      // Refresh the page to show updated status
+      window.location.reload()
+    } catch (error: any) {
+      console.error('Project update error:', error)
+      const errorMessage = error?.message || error?.data?.message || 'Unknown error'
+      toast.error(`Failed to update project: ${errorMessage}`)
+    }
+  }
+
   return (
     <>
       <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={handleViewProject}>
@@ -207,6 +234,22 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
                 {project.description}
               </Text>
             )}
+            <Flex align="center" gap="2" mt="2">
+              <Badge color={getStatusColor(project.status)} size="1">
+                {project.status}
+              </Badge>
+              <Button 
+                size="1" 
+                variant="outline" 
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setProjectUpdateForm({ status: project.status })
+                  setShowUpdateProject(true)
+                }}
+              >
+                Update Status
+              </Button>
+            </Flex>
           </Box>
           <Badge color={getPriorityColor(project.priority)} size="1">
             {project.priority}
@@ -538,6 +581,50 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
             </Dialog.Close>
             <Button type="submit" disabled={taskCreating}>
               {taskCreating ? 'Updating...' : 'Update Task'}
+            </Button>
+          </Flex>
+        </form>
+      </Dialog.Content>
+    </Dialog.Root>
+
+    {/* Project Update Dialog */}
+    <Dialog.Root open={showUpdateProject} onOpenChange={setShowUpdateProject}>
+      <Dialog.Content maxWidth="450px">
+        <Dialog.Title>Update Project Status</Dialog.Title>
+        <Dialog.Description>
+          Change the status of project "{project.project_title}"
+        </Dialog.Description>
+
+        <form onSubmit={handleUpdateProject}>
+          <Flex direction="column" gap="3">
+            <Box>
+              <Text as="label" size="2" weight="medium" mb="1">
+                Status
+              </Text>
+              <Select.Root 
+                value={projectUpdateForm.status} 
+                onValueChange={(value) => setProjectUpdateForm(prev => ({ ...prev, status: value }))}
+              >
+                <Select.Trigger />
+                <Select.Content>
+                  <Select.Item value="Planning">Planning</Select.Item>
+                  <Select.Item value="In Progress">In Progress</Select.Item>
+                  <Select.Item value="On Hold">On Hold</Select.Item>
+                  <Select.Item value="Completed">Completed</Select.Item>
+                  <Select.Item value="Cancelled">Cancelled</Select.Item>
+                </Select.Content>
+              </Select.Root>
+            </Box>
+          </Flex>
+
+          <Flex gap="3" mt="6" justify="end">
+            <Dialog.Close>
+              <Button variant="soft" color="gray">
+                Cancel
+              </Button>
+            </Dialog.Close>
+            <Button type="submit" disabled={projectUpdating}>
+              {projectUpdating ? 'Updating...' : 'Update Project'}
             </Button>
           </Flex>
         </form>

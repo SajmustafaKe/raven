@@ -7,6 +7,27 @@ from frappe.model.document import Document
 
 
 class RavenProject(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+		from raven.raven.doctype.raven_project_member.raven_project_member import RavenProjectMember
+
+		channel: DF.Link | None
+		department: DF.Literal["Engineering", "Marketing", "Sales", "Human Resources", "Finance", "Operations", "Product", "Design", "Customer Support", "Research & Development"]
+		description: DF.TextEditor | None
+		end_date: DF.Date | None
+		priority: DF.Literal["Low", "Medium", "High", "Critical"]
+		progress_percentage: DF.Percent
+		project_manager: DF.Link | None
+		project_title: DF.Data
+		start_date: DF.Date | None
+		status: DF.Literal["Planning", "In Progress", "On Hold", "Completed", "Cancelled"]
+		team_members: DF.Table[RavenProjectMember]
+	# end: auto-generated types
 	def validate(self):
 		# Set default project manager if not provided
 		if not self.project_manager:
