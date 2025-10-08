@@ -5,7 +5,7 @@ import { AccessibleIcon, Box, Flex, ScrollArea, Text } from '@radix-ui/themes'
 import { useFetchUnreadMessageCount } from '@/hooks/useUnreadMessageCount'
 import PinnedChannels from './PinnedChannels'
 import React, { useContext, useMemo } from 'react'
-import { BiBookmark, BiMessageAltDetail } from 'react-icons/bi'
+import { BiBookmark, BiMessageAltDetail, BiBriefcase } from 'react-icons/bi'
 import { __ } from '@/utils/translations'
 import { UnreadList } from '@/components/feature/channel-groups/UnreadList'
 import { ChannelListContext, ChannelListContextType } from '@/utils/channel/ChannelListProvider'
@@ -48,6 +48,11 @@ export const SidebarBody = () => {
                         label='Saved'
                         icon={<BiBookmark className='text-gray-12 dark:text-gray-300 mt-0.5 sm:text-sm text-base' />}
                         iconLabel='Saved Message' />
+                    <SidebarItemForPage
+                        to={'projects'}
+                        label='Projects'
+                        icon={<BiBriefcase className='text-gray-12 dark:text-gray-300 mt-0.5 sm:text-sm text-base' />}
+                        iconLabel='Projects' />
                 </Flex>
                 <PinnedChannels unread_count={unread_count?.message} />
                 {(unreadChannels.length > 0 || unreadDMs.length > 0) && <UnreadList unreadChannels={unreadChannels} unreadDMs={unreadDMs} />}

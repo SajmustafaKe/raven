@@ -154,6 +154,7 @@ const router = createBrowserRouter(
               <Route path=":threadID" lazy={() => import('./components/feature/threads/ThreadManager/ViewThread')} />
             </Route>
             <Route path="saved-messages" lazy={() => import('./components/feature/saved-messages/SavedMessages')} />
+            <Route path="projects" lazy={() => import('./components/feature/projects/Projects')} />
 
             <Route path=":channelID" lazy={() => import('@/pages/ChatSpace')}>
               <Route path="thread/:threadID" lazy={() => import('./components/feature/threads/ThreadDrawer/ThreadDrawer')} />

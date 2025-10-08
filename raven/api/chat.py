@@ -8,6 +8,9 @@ from raven.utils import get_workspace_members
 
 @frappe.whitelist(methods=["GET"])
 def get_channel_members(channel_id):
+	if not channel_id:
+		frappe.throw("Channel ID is required", frappe.ValidationError)
+
 	# Check if the user has permission to view the channel
 	# fetch all channel members
 	# get member details from user table, such as name, full_name, user_image, first_name

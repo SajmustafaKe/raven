@@ -4,3 +4,5 @@ Raven Channel Management
 Raven Bot
 Raven Integrations
 Raven AI
+Raven Project
+Raven Task
