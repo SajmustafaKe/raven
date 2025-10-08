@@ -1,5 +1,6 @@
 import frappe
 from frappe import _
+from raven.api.raven_notifications import notify_project_status_changed
 
 
 @frappe.whitelist(methods=["POST"])
@@ -18,8 +19,13 @@ def update_project_status(project_name, status=None):
 
 		# Update status if provided
 		if status:
+			old_status = project.status
 			project.status = status
 			project.save()
+
+			# Send notification for status change
+			if old_status != status:
+				notify_project_status_changed(project_name, old_status, status, frappe.session.user)
 
 		return {"success": True, "project": project.as_dict()}
 

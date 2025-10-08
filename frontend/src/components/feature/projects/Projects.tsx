@@ -47,6 +47,7 @@ const Projects = () => {
     <Box p="4" className="h-full overflow-y-auto">
       <ProjectsHeader
         stats={stats}
+        projectData={projects}
         onRefresh={handleRefresh}
       />
 

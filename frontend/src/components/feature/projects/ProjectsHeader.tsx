@@ -2,6 +2,7 @@ import { Box, Button, Flex, Text, Badge, Dialog } from '@radix-ui/themes'
 import { BiPlus, BiBriefcase, BiCheckCircle, BiLock, BiShapeTriangle } from 'react-icons/bi'
 import { useState } from 'react'
 import { CreateProjectDialog } from './CreateProjectDialog'
+import { DashboardCharts } from './DashboardCharts'
 
 interface ProjectsHeaderProps {
   stats: {
@@ -12,10 +13,17 @@ interface ProjectsHeaderProps {
     overdueProjects: number
     outstandingProjects: number
   }
+  projectData?: Array<{
+    name: string
+    project_title: string
+    status: string
+    progress_percentage: number
+    priority: string
+  }>
   onRefresh: () => void
 }
 
-export const ProjectsHeader = ({ stats, onRefresh }: ProjectsHeaderProps) => {
+export const ProjectsHeader = ({ stats, projectData = [], onRefresh }: ProjectsHeaderProps) => {
   const [showCreateDialog, setShowCreateDialog] = useState(false)
 
   return (
@@ -98,6 +106,8 @@ export const ProjectsHeader = ({ stats, onRefresh }: ProjectsHeaderProps) => {
           )}
         </Flex>
       </Box>
+
+      <DashboardCharts stats={stats} projectData={projectData} />
 
       <CreateProjectDialog
         open={showCreateDialog}

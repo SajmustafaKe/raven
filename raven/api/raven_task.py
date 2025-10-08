@@ -1,5 +1,6 @@
 import frappe
 from frappe import _
+from raven.api.raven_notifications import notify_task_assigned, notify_task_status_changed
 
 
 @frappe.whitelist(methods=["POST"])
@@ -18,8 +19,13 @@ def update_task_with_comment(task_name, status=None, comment=None, attachments=N
 
 		# Update status if provided
 		if status:
+			old_status = task.status
 			task.status = status
 			task.save()
+
+			# Send notification for status change
+			if old_status != status:
+				notify_task_status_changed(task_name, old_status, status, frappe.session.user)
 
 		# Add comment if provided
 		if comment and comment.strip():

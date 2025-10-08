@@ -45,6 +45,13 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
   const [projectUpdateForm, setProjectUpdateForm] = useState({
     status: project.status || 'Planning'
   })
+  const [showTimeLog, setShowTimeLog] = useState(false)
+  const [timeLogForm, setTimeLogForm] = useState({
+    task: '',
+    hours: '',
+    description: '',
+    date: new Date().toISOString().split('T')[0]
+  })
 
   const { data: channelMembers, isLoading: membersLoading } = useFrappeGetCall<{
     message: Record<string, {
@@ -64,6 +71,8 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
   const { call: updateTaskCall, loading: taskUpdating } = useFrappePostCall('raven.api.raven_task.update_task_with_comment')
 
   const { call: updateProjectCall, loading: projectUpdating } = useFrappePostCall('raven.api.raven_project.update_project_status')
+
+  const { call: logTimeCall, loading: timeLogging } = useFrappePostCall('raven.api.raven_time_tracking.log_task_time')
 
   const { data: tasks, isLoading: tasksLoading } = useFrappeGetCall<{
     message: Array<{
@@ -219,6 +228,43 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
     }
   }
 
+  const handleLogTime = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (!timeLogForm.task || !timeLogForm.hours) {
+      toast.error('Task and hours are required')
+      return
+    }
+
+    try {
+      await logTimeCall({
+        task_name: timeLogForm.task,
+        hours: timeLogForm.hours,
+        description: timeLogForm.description,
+        date: timeLogForm.date
+      })
+
+      toast.success('Time logged successfully!')
+      setShowTimeLog(false)
+      setTimeLogForm({
+        task: '',
+        hours: '',
+        description: '',
+        date: new Date().toISOString().split('T')[0]
+      })
+
+      // Refresh tasks to show updated time
+      if (showTasks) {
+        // This will trigger a re-fetch of tasks
+        window.location.reload()
+      }
+    } catch (error: any) {
+      console.error('Time logging error:', error)
+      const errorMessage = error?.message || error?.data?.message || 'Unknown error'
+      toast.error(`Failed to log time: ${errorMessage}`)
+    }
+  }
+
   return (
     <>
       <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={handleViewProject}>
@@ -344,6 +390,18 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
                         }}
                       >
                         Update
+                      </Button>
+                      <Button 
+                        size="1" 
+                        variant="ghost" 
+                        color="blue"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setTimeLogForm(prev => ({ ...prev, task: task.name }))
+                          setShowTimeLog(true)
+                        }}
+                      >
+                        <BiTime size={14} />
                       </Button>
                     </Flex>
                   ))
@@ -625,6 +683,87 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
             </Dialog.Close>
             <Button type="submit" disabled={projectUpdating}>
               {projectUpdating ? 'Updating...' : 'Update Project'}
+            </Button>
+          </Flex>
+        </form>
+      </Dialog.Content>
+    </Dialog.Root>
+
+    {/* Time Logging Dialog */}
+    <Dialog.Root open={showTimeLog} onOpenChange={setShowTimeLog}>
+      <Dialog.Content style={{ maxWidth: 500 }}>
+        <Dialog.Title>Log Time</Dialog.Title>
+        <Dialog.Description>
+          Log time spent working on a task
+        </Dialog.Description>
+
+        <form onSubmit={handleLogTime}>
+          <Flex direction="column" gap="4" mt="4">
+            <Box>
+              <Text as="label" size="2" weight="medium" mb="1" style={{ display: 'block' }}>
+                Task *
+              </Text>
+              <Select.Root
+                value={timeLogForm.task}
+                onValueChange={(value) => setTimeLogForm(prev => ({ ...prev, task: value }))}
+              >
+                <Select.Trigger placeholder="Select a task" />
+                <Select.Content>
+                  {tasks?.message?.map((task) => (
+                    <Select.Item key={task.name} value={task.name}>
+                      {task.task_title}
+                    </Select.Item>
+                  ))}
+                </Select.Content>
+              </Select.Root>
+            </Box>
+
+            <Box>
+              <Text as="label" size="2" weight="medium" mb="1" style={{ display: 'block' }}>
+                Hours *
+              </Text>
+              <TextField.Root
+                type="number"
+                step="0.25"
+                min="0.25"
+                max="24"
+                placeholder="2.5"
+                value={timeLogForm.hours}
+                onChange={(e) => setTimeLogForm(prev => ({ ...prev, hours: e.target.value }))}
+              />
+            </Box>
+
+            <Box>
+              <Text as="label" size="2" weight="medium" mb="1" style={{ display: 'block' }}>
+                Date
+              </Text>
+              <TextField.Root
+                type="date"
+                value={timeLogForm.date}
+                onChange={(e) => setTimeLogForm(prev => ({ ...prev, date: e.target.value }))}
+              />
+            </Box>
+
+            <Box>
+              <Text as="label" size="2" weight="medium" mb="1" style={{ display: 'block' }}>
+                Description
+              </Text>
+              <TextArea
+                placeholder="What did you work on?"
+                value={timeLogForm.description}
+                onChange={(e) => setTimeLogForm(prev => ({ ...prev, description: e.target.value }))}
+              />
+            </Box>
+          </Flex>
+
+          <Flex gap="3" mt="6" justify="end">
+            <Dialog.Close>
+              <Button variant="soft" color="gray">
+                Cancel
+              </Button>
+            </Dialog.Close>
+            <Button type="submit" disabled={timeLogging}>
+              {timeLogging ? 'Logging...' : 'Log Time'}
             </Button>
           </Flex>
         </form>
